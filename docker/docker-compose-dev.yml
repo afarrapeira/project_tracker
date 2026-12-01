@@ -1,0 +1,76 @@
+services:
+    db:
+        container_name: ${APP_PREFIX}-database
+        image: postgres:19-alpine
+        ports:
+            - "5432:5432"
+        restart: unless-stopped
+        volumes:
+            - ./db:/var/lib/postgresql
+        environment:
+            POSTGRES_USER: root
+            POSTGRES_PASSWORD: ${APP_DATABASE_ROOT_PWD}
+        networks:
+            - db
+    php:
+        container_name: ${APP_PREFIX}-application
+        image: ${APP_PREFIX}-application
+        build: php-fpm
+        ports:
+            - 9000:9000
+        volumes:
+            - ../.:/var/www/symfony:cached
+            - ../logs/symfony:/var/www/symfony/var/log:cached
+        depends_on:
+            - db
+        restart: unless-stopped
+        networks:
+            - db
+            - php
+    nginx:
+        container_name: ${APP_PREFIX}-nginx
+        image: ${APP_PREFIX}-nginx
+        build:
+            context: nginx-dev
+            args:
+                APP_NGINX_SERVER_NAME: "${APP_NGINX_SERVER_NAME}"
+                APP_NGINX_HTTP_PORT: "${APP_NGINX_HTTP_PORT}"
+                APP_NGINX_HTTPS_PORT: "${APP_NGINX_HTTPS_PORT}"
+                APP_NGINX_CERT_DAYS: "${APP_NGINX_CERT_DAYS}"
+        environment:
+            APP_NGINX_SERVER_NAME: "${APP_NGINX_SERVER_NAME}"
+            APP_NGINX_HTTP_PORT: "${APP_NGINX_HTTP_PORT}"
+            APP_NGINX_HTTPS_PORT: "${APP_NGINX_HTTPS_PORT}"
+            APP_NGINX_CERT_DAYS: "${APP_NGINX_CERT_DAYS}"
+        ports:
+            - ${APP_NGINX_HTTP_PORT}:80
+            - ${APP_NGINX_HTTPS_PORT}:443
+        cap_add:
+            - FOWNER
+        depends_on:
+            - php
+        restart: unless-stopped
+        networks:
+            - php
+        volumes:
+            - ../logs/nginx:/var/log/nginx:cached
+            - ../.:/var/www/symfony:cached
+
+    mailhog:
+        container_name: epd-mailhog
+        image: mailhog/mailhog:latest
+        restart: unless-stopped
+        expose:
+            - 1025
+            - 8035
+        ports:
+            - 8035:8025
+            - 1025:1025
+        networks:
+            - php
+        healthcheck:
+            test: echo | telnet 127.0.0.1 1025
+
+networks:
+    db:
+    php:
