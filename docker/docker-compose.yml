@@ -8,7 +8,7 @@ services:
         volumes:
             - ./db:/var/lib/postgresql
         environment:
-            POSTGRES_USER: root
+            POSTGRES_USER: app_user
             POSTGRES_PASSWORD: ${APP_DATABASE_ROOT_PWD}
         networks:
             - db
