@@ -1,0 +1,13 @@
+title: "Project Tracker"
+signup:
+    name: Nombre
+    last_name: Apellidos
+    username: Nombre de usuario
+    email: Dirección de correo electrónico
+    phone: Teléfono
+    password: Contraseña
+    repeat_password: Repite la contraseña
+    organization: Organización
+    organization_description: Descripción de organización
+    organization_slug: Slug de organización
+

@@ -1,0 +1,12 @@
+title: "Project Tracker"
+signup:
+    name: Name
+    last_name: Last name
+    username: Username
+    email: email address
+    phone: Phone number
+    password: Password
+    repeat_password: Repeat password
+    organization: Organization
+    organization_description: Organization description
+    organization_slug: Organization slug
